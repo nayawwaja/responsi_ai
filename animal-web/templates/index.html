@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Classifier</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #1B4079;
+            --airforce: #4D7C8A;
+            --cambridge: #7F9C96;
+            --sage: #8FAD88;
+            --mindaro: #CBDF90;
+            --bg: #f0f4f2;
+            --text: #1a2e1e;
+            --text-light: #5a6e60;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Navbar ── */
+        nav {
+            background-color: var(--airforce);
+            padding: 18px 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav .logo {
+            font-family: 'DM Serif Display', serif;
+            color: white;
+            font-size: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        nav .logo span {
+            color: var(--mindaro);
+        }
+
+        /* ── Main ── */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 30px rgba(27, 64, 121, 0.08);
+            width: 100%;
+            max-width: 480px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--cambridge), var(--sage));
+            padding: 32px;
+            text-align: center;
+        }
+
+        .card-header h1 {
+            font-family: 'DM Serif Display', serif;
+            color: white;
+            font-size: 26px;
+            margin-bottom: 6px;
+        }
+
+        .card-header p {
+            color: rgba(255,255,255,0.85);
+            font-size: 13px;
+            font-weight: 300;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 11px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .card-body {
+            padding: 32px;
+        }
+
+        /* ── Upload Area ── */
+        .upload-area {
+            border: 2px dashed #c5d5c8;
+            border-radius: 14px;
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #fafcfa;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--sage);
+            background-color: #f3f8f3;
+        }
+
+        .upload-area.has-image {
+            padding: 16px;
+            border-color: var(--sage);
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .upload-area h3 {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .upload-area p {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        #file-input { display: none; }
+
+        #preview {
+            display: none;
+            width: 100%;
+            max-height: 240px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        /* ── Button ── */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--airforce);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .btn:hover { background-color: var(--cambridge); }
+
+        .btn:disabled {
+            background-color: #c5d5c8;
+            cursor: not-allowed;
+        }
+
+        /* ── Result ── */
+        #result-box {
+            display: none;
+            margin-top: 20px;
+            padding: 18px 20px;
+            border-radius: 12px;
+            background-color: #f3f8f0;
+            border-left: 4px solid var(--sage);
+        }
+
+        #result-box p {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        #result-box h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            color: var(--airforce);
+            text-transform: capitalize;
+        }
+
+        #result-box.error {
+            background-color: #fdf0f0;
+            border-left-color: #e74c3c;
+        }
+
+        #result-box.error h2 {
+            color: #e74c3c;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Animal<span>Classifier</span></div>
+    </nav>
+
+    <main>
+        <div class="card">
+            <div class="card-header">
+                <h1>Klasifikasi Hewan</h1>
+                <p>Upload foto hewan dan model akan memprediksi jenisnya</p>
+                <div class="badges">
+                    <span class="badge">Cat</span>
+                    <span class="badge">Dog</span>
+                    <span class="badge">Wild</span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+                    <div id="upload-placeholder">
+                        <div class="upload-icon">🐾</div>
+                        <h3>Klik untuk upload gambar</h3>
+                        <p>JPG, PNG, WEBP didukung</p>
+                    </div>
+                    <img id="preview" alt="preview">
+                </div>
+
+                <input type="file" id="file-input" accept="image/*">
+
+                <button class="btn" id="predict-btn" disabled>Prediksi Gambar</button>
+
+                <div id="result-box">
+                    <p>Hasil Prediksi</p>
+                    <h2 id="result-text"></h2>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Animal Classifier &mdash; Praktikum Kecerdasan Buatan 2026
+    </footer>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const preview = document.getElementById('preview');
+        const predictBtn = document.getElementById('predict-btn');
+        const resultBox = document.getElementById('result-box');
+        const resultText = document.getElementById('result-text');
+        const uploadArea = document.getElementById('upload-area');
+        const uploadPlaceholder = document.getElementById('upload-placeholder');
+
+        fileInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                uploadPlaceholder.style.display = 'none';
+                uploadArea.classList.add('has-image');
+                predictBtn.disabled = false;
+                resultBox.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        predictBtn.addEventListener('click', async function () {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            predictBtn.disabled = true;
+            predictBtn.textContent = 'Memproses...';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                resultBox.style.display = 'block';
+
+                if (data.error) {
+                    resultBox.classList.add('error');
+                    resultText.textContent = data.error;
+                } else {
+                    resultBox.classList.remove('error');
+                    resultText.textContent = data.result;
+                }
+            } catch (err) {
+                resultBox.style.display = 'block';
+                resultBox.classList.add('error');
+                resultText.textContent = 'Gagal terhubung ke server.';
+            }
+
+            predictBtn.disabled = false;
+            predictBtn.textContent = 'Prediksi Gambar';
+        });
+    </script>
+
+</body>
+</html>
